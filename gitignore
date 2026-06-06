@@ -1,0 +1,21 @@
+# Environment variables
+.env
+
+# VS Code
+.vscode/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+
+# Streamlit
+.streamlit/
+
+# Build files
+dist/
+
+# Windows system files
+Thumbs.db
