@@ -1,0 +1,57 @@
+# Environment Variables
+.env
+.env.*
+
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Streamlit
+.streamlit/
+
+# VS Code
+.vscode/
+
+# JetBrains IDEs
+.idea/
+
+# Build / Distribution
+build/
+dist/
+*.egg-info/
+
+# Logs
+*.log
+
+# Database Files
+*.db
+*.sqlite3
+
+# Face & Voice Data
+data/
+embeddings/
+uploads/
+recordings/
+
+# Operating System Files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporary Files
+temp/
+tmp/

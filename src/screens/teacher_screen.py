@@ -1,8 +1,16 @@
 import streamlit as st
+
+from src.database.db import (
+    check_teacher_exists,
+    create_teacher,
+    teacher_login
+)
+
 from src.ui.base_layout import (
     style_background_dashboard,
     style_base_layout
 )
+
 from src.components.header import (
     teacher_header,
     header_dashboard
@@ -80,14 +88,52 @@ def teacher_screen_login():
                 )
 
             if login_btn:
-                if teacher_username and teacher_pass:
-                    st.success("Login successful!")
-                else:
+
+                if not teacher_username or not teacher_pass:
                     st.error("Please enter username and password.")
+
+                else:
+
+                    teacher = teacher_login(
+                        teacher_username,
+                        teacher_pass
+                    )
+
+                    if teacher:
+                        st.session_state["teacher"] = teacher
+                        st.success("Login successful!")
+                        st.rerun()
+
+                    else:
+                        st.error("Invalid username or password.")
 
             if register_btn:
                 st.session_state["teacher_login_type"] = "register"
                 st.rerun()
+
+
+def register_teacher(username, name, password, confirm_password):
+
+    if not username or not name or not password or not confirm_password:
+        return False, "All fields are required."
+
+    if check_teacher_exists(username):
+        return False, "Username already exists."
+
+    if password != confirm_password:
+        return False, "Passwords do not match."
+
+    try:
+        create_teacher(
+            username=username,
+            password=password,
+            name=name
+        )
+
+        return True, "Account created successfully! Please login."
+
+    except Exception as e:
+        return False, f"Unexpected Error: {str(e)}"
 
 
 def register_screen():
@@ -117,6 +163,11 @@ def register_screen():
             st.markdown("#### Create Account")
             st.caption("Register your SnapClass teacher profile")
 
+            teacher_name = st.text_input(
+                "Full Name",
+                placeholder="Enter your full name"
+            )
+
             username = st.text_input(
                 "Username",
                 placeholder="Choose a username"
@@ -144,14 +195,18 @@ def register_screen():
 
             if register_btn:
 
-                if not username or not password or not confirm_password:
-                    st.error("Please fill all fields.")
+                success, message = register_teacher(
+                    username=username,
+                    name=teacher_name,
+                    password=password,
+                    confirm_password=confirm_password
+                )
 
-                elif password != confirm_password:
-                    st.error("Passwords do not match.")
-
-                else:
-                    st.success("Registration successful!")
+                if success:
+                    st.success(message)
 
                     st.session_state["teacher_login_type"] = "login"
                     st.rerun()
+
+                else:
+                    st.error(message)
