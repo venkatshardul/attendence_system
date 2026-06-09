@@ -21,12 +21,18 @@ def load_dlib_models():
 
 def get_face_embedding(image_np):
     detector, sp, facerec = load_dlib_models()
-    faces = detector(image_np, 1)#//only 1 time thats why 1#landmarks of the face are taken first
+
+    st.write("Image Shape:", image_np.shape)
+    st.write("Image Type:", image_np.dtype)
+
+    faces = detector(image_np, 1)
+
+    st.write("Faces Detected:", len(faces))
 
     encodings = []
 
     for face in faces:
-        shape = sp(image_np, face)  #128 embedding if the image
+        shape = sp(image_np, face)
 
         face_descriptor = facerec.compute_face_descriptor(
             image_np,
@@ -37,7 +43,6 @@ def get_face_embedding(image_np):
         encodings.append(np.array(face_descriptor))
 
     return encodings
-
 @st.cache_resource
 def get_trained_model():
     X=[]#embeddings
@@ -57,7 +62,7 @@ def get_trained_model():
     if len(X)==0:
         return 0
     
-    clf = SVC(kernel="linear", probability=True, class_weight="balanced")  #classfiet the predict 
+    clf = SVC(kernel="linear", class_weight="balanced")  #classfiet the predict 
 
     try:
         clf.fit(X,Y)
