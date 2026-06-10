@@ -79,3 +79,28 @@ def create_student(new_name, face_embedding=None, voice_embedding=None):
     except Exception as e:
         print("ERROR:", e)
         raise
+
+
+def create_subject(subject_code,name,section,teacher_id):
+    data={"subject_code":subject_code,"name":name,"Section":section,"teacher_id":teacher_id}
+    response=supabase.table("subject").insert(data).execute()
+    return  response.data
+
+
+def get_teacher_subject(teacher_id):
+    response=supabase.table("subject").select("*,subject_students(count),attendance_logs(timestamp)").eq("teacher_id",teacher_id).execute()
+    subjects=response.data
+
+    for sub in subjects:
+        sub['total_students']=sub.get('subject_student',[{0}])[0].get('count',0)if sub.get('subject_students')else 0
+        attendence=sub.get('attendance_logs',[])
+        unique_sessions=len(set(log['timestamp'] for log in attendence))
+        sub['total_classes']= unique_sessions
+
+        sub.pop('subject_student',None)
+        sub.pop('attendance_logs',None)
+
+    return subjects
+
+
+
