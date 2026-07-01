@@ -26,8 +26,36 @@ from src.components.header import header_dashboard
 
 # ---------------- DASHBOARD ----------------
 def student_dashboard():
-    st.header("Dashboard")
+    student_data = st.session_state.student_data
 
+    st.subheader(f"Welcome, {student_data['name']}")
+
+    c1, c2 = st.columns([1.2, 1])
+
+    with c1:
+        header_dashboard()
+
+    with c2:
+        if st.button(
+            "Log Out",
+            type="secondary",
+            key="loginback",
+            use_container_width=True
+        ):
+            st.session_state["is_logged_in"] = False
+
+            st.session_state.pop("student_data", None)
+            st.rerun()
+
+    st.divider()
+    c1,c2=st.columns(2)
+    with c1:
+        st.header('your enroll subjects')
+    with c2:
+        if st.st.button('Enroll in Subject',type='primery',width='stretch'):
+            enroll_dialog()
+
+    st.divider()
 
 # ---------------- MAIN SCREEN ----------------
 def student_screen():

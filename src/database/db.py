@@ -80,27 +80,94 @@ def create_student(new_name, face_embedding=None, voice_embedding=None):
         print("ERROR:", e)
         raise
 
+def create_subject(subject_code, name, section, teacher_id):
+    data = {
+        "subject_code": subject_code,
+        "name": name,
+        "section": section,
+        "teacher_id": teacher_id
+    }
 
-def create_subject(subject_code,name,section,teacher_id):
-    data={"subject_code":subject_code,"name":name,"Section":section,"teacher_id":teacher_id}
-    response=supabase.table("subject").insert(data).execute()
-    return  response.data
+    response = (
+        supabase
+        .table("subject")
+        .insert(data)
+        .execute()
+    )
+
+    return response.data
+
 
 
 def get_teacher_subject(teacher_id):
-    response=supabase.table("subject").select("*,subject_students(count),attendance_logs(timestamp)").eq("teacher_id",teacher_id).execute()
-    subjects=response.data
+    try:
+        response = (
+            supabase
+            .table("subject")
+            .select(
+                "*,subject_students(count),attendance_logs(timestamp)"
+            )
+            .eq("teacher_id", teacher_id)
+            .execute()
+        )
 
-    for sub in subjects:
-        sub['total_students']=sub.get('subject_student',[{0}])[0].get('count',0)if sub.get('subject_students')else 0
-        attendence=sub.get('attendance_logs',[])
-        unique_sessions=len(set(log['timestamp'] for log in attendence))
-        sub['total_classes']= unique_sessions
+        subjects = response.data or []
 
-        sub.pop('subject_student',None)
-        sub.pop('attendance_logs',None)
+        for sub in subjects:
 
-    return subjects
+            students = sub.get("subject_students", [])
+
+            sub["total_students"] = (
+                students[0]["count"]
+                if students and "count" in students[0]
+                else 0
+            )
+
+            attendance = sub.get("attendance_logs", [])
+
+            sub["total_classes"] = len(
+                {
+                    log["timestamp"]
+                    for log in attendance
+                    if "timestamp" in log
+                }
+            )
+
+            sub.pop("subject_students", None)
+            sub.pop("attendance_logs", None)
+
+        print("Subjects:", subjects)
+
+        return subjects
+
+    except Exception as e:
+        print("ERROR:", e)
+        return []
+
+def enroll_student_to_subject(student_id, subject_id):
+    data = {
+        "student_id": student_id,
+        "subject_id": subject_id
+    }
+
+    response = (
+        supabase
+        .table("subject_student")
+        .insert(data)
+        .execute()
+    )
+
+    return response.data
 
 
+def unenroll_student_from_subject(student_id, subject_id):
+    response = (
+        supabase
+        .table("subject_student")
+        .delete()
+        .eq("student_id", student_id)
+        .eq("subject_id", subject_id)
+        .execute()
+    )
 
+    return response.data

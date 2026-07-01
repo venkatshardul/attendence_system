@@ -1,6 +1,7 @@
 import streamlit as st
 from src.components.dialog_create_subject import create_subject_dialog
 from src.components.subject_card import subject_card
+from src.components.dialog_share_subject import share_subject_dialog
 from src.database.db import (
     check_teacher_exists,
     create_teacher,
@@ -155,19 +156,25 @@ def teacher_tab_Manage_Subjects():
 
     subjects = get_teacher_subject(teacher_id)
 
+    # Debugging
+    st.write("Teacher ID:", teacher_id)
+    st.write("Subjects:", subjects)
+
     if subjects:
+
+        st.success(f"Found {len(subjects)} subject(s)")
 
         for sub in subjects:
 
             stats = [
-                ("Students", sub["total_students"]),
-                ("Classes", sub["total_classes"]),
+                ("👨‍🎓", "Students", sub.get("total_students", 0)),
+                ("📚", "Classes", sub.get("total_classes", 0)),
             ]
 
             def share_btn(sub=sub):
                 if st.button(
                     f"Share Code {sub['name']}",
-                    key=f"{sub['subject_code']}"
+                    key=f"share_{sub['subject_code']}"
                 ):
                     share_subject_dialog(
                         sub["name"],
@@ -177,15 +184,12 @@ def teacher_tab_Manage_Subjects():
             subject_card(
                 name=sub["name"],
                 code=sub["subject_code"],
-                section=sub["section"],
                 stats=stats,
                 footer_callback=share_btn
             )
 
     else:
         st.info("No subjects found")
-
-
 
 
 
