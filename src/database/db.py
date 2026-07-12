@@ -152,8 +152,21 @@ def enroll_student_to_subject(student_id, subject_id):
 
     response = (
         supabase
-        .table("subject_student")
+        .table("subject_students")   # <-- FIXED
         .insert(data)
+        .execute()
+    )
+
+    return response.data
+
+
+def unenroll_student_from_subject(student_id, subject_id):
+    response = (
+        supabase
+        .table("subject_students")   # <-- FIXED
+        .delete()
+        .eq("student_id", student_id)
+        .eq("subject_id", subject_id)
         .execute()
     )
 
@@ -170,4 +183,12 @@ def unenroll_student_from_subject(student_id, subject_id):
         .execute()
     )
 
+    return response.data
+
+def get_student_subject(student_id):
+    response=supabase.table('subject_students').select('*,subject(*)').eq('student_id',student_id).execute()
+    return response.data
+
+def get_student_attendence(student_id):
+    response=supabase.table('attendance_logs').select('*,subject(*)').eq('student_id',student_id).execute()
     return response.data

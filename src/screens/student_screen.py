@@ -3,11 +3,17 @@ from PIL import Image
 import numpy as np
 import time
 
+
 from src.database.db import (
     get_all_students,
-    create_student
-)
+    create_student,
+    get_student_subject,
+    get_student_attendence,
+    unenroll_student_from_subject
 
+    
+)
+from src.components.dialog_enroll import enroll_dialog
 from src.pipeline.face_pipeline import (
     predict_attendence,
     get_face_embedding,
@@ -27,6 +33,7 @@ from src.components.header import header_dashboard
 # ---------------- DASHBOARD ----------------
 def student_dashboard():
     student_data = st.session_state.student_data
+    student_id = student_data['student_id']
 
     st.subheader(f"Welcome, {student_data['name']}")
 
@@ -43,21 +50,86 @@ def student_dashboard():
             use_container_width=True
         ):
             st.session_state["is_logged_in"] = False
-
             st.session_state.pop("student_data", None)
             st.rerun()
 
     st.divider()
-    c1,c2=st.columns(2)
+
+    c1, c2 = st.columns(2)
+
     with c1:
-        st.header('your enroll subjects')
+        st.header("Your Enrolled Subjects")
+
     with c2:
-        if st.st.button('Enroll in Subject',type='primery',width='stretch'):
+        if st.button(
+            "Enroll in Subject",
+            type="primary",
+            use_container_width=True
+        ):
             enroll_dialog()
 
     st.divider()
 
+    with st.spinner("Loading enrolled subjects..."):
+        subjects = get_student_subject(student_id)
+        logs = get_student_attendence(student_id)
+
+    # Attendance statistics
+    stats_map = {}
+
+    for log in logs:
+        sid = log["subject_id"]
+
+        if sid not in stats_map:
+            stats_map[sid] = {
+                "total": 0,
+                "attended": 0
+            }
+
+        stats_map[sid]["total"] += 1
+
+        if log["is_present"]:
+            stats_map[sid]["attended"] += 1
+
+    cols = st.columns(2)
+
+    for i, sub_node in enumerate(subjects):
+        sub = sub_node["subject"]
+        sid = sub["subject_id"]
+
+        stats = stats_map.get(
+            sid,
+            {"total": 0, "attended": 0}
+        )
+
+        with cols[i % 2]:
+
+            if st.button(
+                f"Unenroll {sub['subject_code']}",
+                key=f"unenroll_{sid}"
+            ):
+                unenroll_student_from_subject(student_id, sid)
+                st.rerun()
+
+            subject_card(
+                name=sub["name"],
+                code=sub["subject_code"],
+                section=sub["section"],
+                stats={
+                    "total_classes": stats["total"],
+                    "attended_classes": stats["attended"],
+                    "attendance_percent": (
+                        round(
+                            stats["attended"] * 100 / stats["total"],
+                            1
+                        )
+                        if stats["total"] > 0 else 0
+                    )
+                }
+            )
 # ---------------- MAIN SCREEN ----------------
+
+
 def student_screen():
 
     style_background_dashboard()
