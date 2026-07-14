@@ -14,6 +14,7 @@ from src.database.db import (
     
 )
 from src.components.dialog_enroll import enroll_dialog
+from src.components.subject_card import subject_card
 from src.pipeline.face_pipeline import (
     predict_attendence,
     get_face_embedding,
@@ -28,6 +29,7 @@ from src.ui.base_layout import (
 )
 
 from src.components.header import header_dashboard
+
 
 
 # ---------------- DASHBOARD ----------------

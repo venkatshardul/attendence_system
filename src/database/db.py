@@ -173,17 +173,6 @@ def unenroll_student_from_subject(student_id, subject_id):
     return response.data
 
 
-def unenroll_student_from_subject(student_id, subject_id):
-    response = (
-        supabase
-        .table("subject_student")
-        .delete()
-        .eq("student_id", student_id)
-        .eq("subject_id", subject_id)
-        .execute()
-    )
-
-    return response.data
 
 def get_student_subject(student_id):
     response=supabase.table('subject_students').select('*,subject(*)').eq('student_id',student_id).execute()

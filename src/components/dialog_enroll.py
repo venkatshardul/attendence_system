@@ -48,7 +48,7 @@ def enroll_dialog():
             check = (
                 supabase
                 .table("subject_students")
-                .select("id")
+                .select("*")
                 .eq("student_id", student_id)
                 .eq("subject_id", subject["subject_id"])
                 .execute()
